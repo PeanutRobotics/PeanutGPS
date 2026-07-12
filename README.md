@@ -21,9 +21,9 @@ PeanutGPS is a small GPS breakout board compatible with Peanut Controller.
 ## Specifications
 | Parameter | Value |
 |-----------|-------|
-| GNSS module | Varies by versions |
+| GNSS module | u-blox SAM-M10Q-00B |
 | Supply voltage | 3.3 V |
-| Host interface | Varies by versions |
+| Host interface | UART |
 | PCB size | 20 × 40 mm |
 
 ## Connectivity
@@ -43,6 +43,3 @@ PeanutGPS is a small GPS breakout board compatible with Peanut Controller.
 
 ### Board-to-Board connectors
 Refer to the schematic for the pin map
-
-## Versions
-- SAM-M10Q
