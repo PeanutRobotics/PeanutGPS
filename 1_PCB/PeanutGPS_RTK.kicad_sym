@@ -811,7 +811,7 @@
 					)
 				)
 			)
-			(pin no_connect line
+			(pin passive line
 				(at 0 -30.48 90)
 				(length 2.54)
 				(name "MP"
@@ -829,7 +829,7 @@
 					)
 				)
 			)
-			(pin no_connect line
+			(pin passive line
 				(at 0 -30.48 90)
 				(length 2.54)
 				(hide yes)
@@ -848,7 +848,7 @@
 					)
 				)
 			)
-			(pin no_connect line
+			(pin passive line
 				(at 0 -30.48 90)
 				(length 2.54)
 				(hide yes)
@@ -867,7 +867,7 @@
 					)
 				)
 			)
-			(pin no_connect line
+			(pin passive line
 				(at 0 -30.48 90)
 				(length 2.54)
 				(hide yes)
@@ -2303,7 +2303,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(symbol "SR4G053"
+	(symbol "GVLB208.A"
 		(pin_names
 			(offset 1.016)
 		)
@@ -2323,8 +2323,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SR4G053"
-			(at -5.08 -5.08 0)
+		(property "Value" "GVLB208.A"
+			(at -5.08 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2334,7 +2334,18 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "PeanutGPS_RTK:Antenova_SR4G053"
+		(property "Footprint" "PeanutGPS_RTK:Taoglas_GVLB208.A"
+			(at 0 -5.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.taoglas.com/datasheets/GVLB208.A.pdf"
 			(at 0 -7.62 0)
 			(hide yes)
 			(show_name no)
@@ -2345,7 +2356,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.antenova.com/storage/media/documents/Raptor-SR4G053.pdf"
+		(property "Description" "Taoglas GVLB208.A GNSS L1/L5 passive RHCP stacked ceramic patch, 20 x 20 x 8.8 mm, single feed pin"
 			(at 0 -10.16 0)
 			(hide yes)
 			(show_name no)
@@ -2356,18 +2367,7 @@
 				)
 			)
 		)
-		(property "Description" "Antenova Raptor SR4G053 GNSS L1/L2/L5 passive FR4 chip antenna, 16 x 8 mm, pin 3 = feed"
-			(at 0 -12.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_keywords" "antenna GNSS L1 L5"
+		(property "ki_keywords" "antenna GNSS patch L1 L5"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -2378,10 +2378,10 @@
 				)
 			)
 		)
-		(symbol "SR4G053_0_1"
+		(symbol "GVLB208.A_0_1"
 			(rectangle
 				(start -5.08 1.27)
-				(end 5.08 -3.81)
+				(end 5.08 -1.27)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -2391,7 +2391,7 @@
 				)
 			)
 		)
-		(symbol "SR4G053_1_1"
+		(symbol "GVLB208.A_1_1"
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)
@@ -2402,101 +2402,7 @@
 						)
 					)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin no_connect line
-				(at 0 -6.35 90)
-				(length 2.54)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
 				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin no_connect line
-				(at 0 -6.35 90)
-				(length 2.54)
-				(hide yes)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin no_connect line
-				(at 0 -6.35 90)
-				(length 2.54)
-				(hide yes)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin no_connect line
-				(at 0 -6.35 90)
-				(length 2.54)
-				(hide yes)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin no_connect line
-				(at 0 -6.35 90)
-				(length 2.54)
-				(hide yes)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)

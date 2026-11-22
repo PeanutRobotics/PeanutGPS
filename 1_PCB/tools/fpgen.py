@@ -1,6 +1,6 @@
 """Write the project footprints that KiCad's library does not have (PeanutGPS_RTK.pretty).
 
-  Antenova_SR4G053        Antenova Raptor SR4G053 datasheet PS-3.01 section 9 (host footprint)
+  Taoglas_GVLB208.A       Taoglas GVLB208.A datasheet SPE-25-8-318-B sections 3, 4.2, 4.3
   Infineon_TSNP-6-10      BGA525N6 datasheet rev 1.2 figure 3/4 (top view, pin 1 lower right)
   MiniCircuits_GE0805C-2  LFCG-1700+ outline drawing (pads 1-3 bottom, 5-7 top, 8 in, 4 out)
 """
@@ -63,23 +63,42 @@ def footprint(name, descr, pads, body, court, ref_y, extra=()):
         f.write(dumps(items) + '\n')
 
 
-def sr4g053():
-    # pads 2.0 x 1.0; row 6-5-4 at y -3.2, row 1-2-3 (ground side, 3 = feed) at y +3.2
-    pads = [_pad('6', -6.7, -3.2, 2.0, 1.0), _pad('5', 0.0, -3.2, 2.0, 1.0), _pad('4', 6.7, -3.2, 2.0, 1.0),
-            _pad('1', -6.7, 3.2, 2.0, 1.0), _pad('2', -1.7, 3.2, 2.0, 1.0), _pad('3', 6.7, 3.2, 2.0, 1.0)]
-    silk = [_line(-8.1, -4.1, -8.1, 4.1, 'F.SilkS', 0.12), _line(8.1, -4.1, 8.1, -3.9, 'F.SilkS', 0.12),
-            _line(-8.1, -4.1, -7.8, -4.1, 'F.SilkS', 0.12), _line(-8.1, 4.1, -7.8, 4.1, 'F.SilkS', 0.12),
-            _line(8.1, 4.1, 7.8, 4.1, 'F.SilkS', 0.12), _line(8.1, -4.1, 7.8, -4.1, 'F.SilkS', 0.12),
-            _line(8.1, 3.9, 8.1, 4.1, 'F.SilkS', 0.12),
-            ['fp_text', 'user', Q('FEED'), ['at', 6.7, 1.9, 0], ['layer', Q('F.Fab')], _font(0.5, 0.08)],
-            # Antenova minimum clearance 17.0 x 9.5 mm: antenna far edge to 1.8 mm past the pad row
-            _rect(-8.5, -4.0, 8.5, 5.5, 'Dwgs.User', 0.05),
-            ['fp_text', 'user', Q('antenna clearance (all layers)'), ['at', 0, 5.0, 0], ['layer', Q('Dwgs.User')],
-             _font(0.5, 0.08)]]
-    footprint('Antenova_SR4G053',
-              'Antenova Raptor SR4G053 GNSS chip antenna 16x8 mm, host footprint per datasheet PS-3.01 section 9. '
-              'Pin 3 = feed, others mechanical. Keep 17.0 x 9.5 mm clear on all layers (Dwgs.User).',
-              pads, (16.0, 8.0), (8.25, 4.25), -5.0, silk)
+def gvlb208():
+    """Taoglas GVLB208.A stacked patch, datasheet SPE-25-8-318-B sections 3 and 4.2/4.3.
+    Origin = body centre, feed pin 1.2 mm off centre (top view: toward +Y, C2 chamfer at the top right).
+    Pin: hole 1.0, top pad 1.2, bottom pad 2.2. Copper clearance: dia 3.0 on F.Cu and inner layers,
+    dia 3.5 on B.Cu (drawn on Dwgs.User here; gen_pcb.py adds the keepouts)."""
+    py = 1.2
+    circ = lambda d, layer, w=0.05: ['fp_circle', ['center', 0, py], ['end', d / 2, py],
+                                     ['stroke', ['width', w], ['type', 'solid']], ['fill', 'no'], ['layer', Q(layer)]]
+    items = ['footprint', Q('Taoglas_GVLB208.A'), ['version', 20260206], ['generator', Q('pcbnew')],
+             ['generator_version', Q('10.0')], ['layer', Q('F.Cu')],
+             ['descr', Q('Taoglas GVLB208.A GNSS L1/L5 stacked patch 20x20x8.8 mm, single feed pin '
+                         '(hole 1.0, top pad 1.2, bottom pad 2.2). Copper clearance dia 3.0 (F.Cu, inner), '
+                         'dia 3.5 (B.Cu). Ground plane under the whole body.')],
+             ['tags', Q('GNSS patch antenna L1 L5')],
+             _prop('Reference', 'REF**', 0, -8.0, 'F.SilkS', size=0.8),
+             _prop('Value', 'GVLB208.A', 0, 8.5, 'F.Fab', size=0.8),
+             _prop('Datasheet', '', 0, 0, 'F.Fab', hide=True),
+             _prop('Description', 'Taoglas GVLB208.A', 0, 0, 'F.Fab', hide=True),
+             ['attr', 'through_hole'],
+             # body 20 x 20 with the C2 chamfer at the top right; 18 x 18 ceramic top
+             _line(-10, -10, 8, -10, 'F.Fab', 0.1), _line(8, -10, 10, -8, 'F.Fab', 0.1),
+             _line(10, -8, 10, 10, 'F.Fab', 0.1), _line(10, 10, -10, 10, 'F.Fab', 0.1),
+             _line(-10, 10, -10, -10, 'F.Fab', 0.1), _rect(-9, -9, 9, 9, 'F.Fab', 0.1),
+             _rect(-10, -10, 10, 10, 'F.CrtYd', 0.05),
+             circ(3.0, 'Dwgs.User'), circ(3.5, 'Dwgs.User'),
+             ['fp_text', 'user', Q('feed clr 3.0 / 3.5 (B.Cu)'),
+              ['at', 0, 3.6, 0], ['layer', Q('Dwgs.User')], _font(0.5, 0.08)],
+             ['pad', Q('1'), 'thru_hole', 'circle', ['at', 0, py], ['size', 1.2, 1.2], ['drill', 1.0],
+              ['layers', Q('*.Cu'), Q('*.Mask')]],
+             ['pad', Q('1'), 'smd', 'circle', ['at', 0, py], ['size', 2.2, 2.2],
+              ['layers', Q('B.Cu'), Q('B.Mask')]],
+             ['embedded_fonts', 'no'],
+             ['model', Q('${KIPRJMOD}/PeanutGPS_RTK.3dshapes/GVLB208.A.wrl'),
+              ['offset', ['xyz', 0, 0, 0]], ['scale', ['xyz', 1, 1, 1]], ['rotate', ['xyz', 0, 0, 0]]]]
+    with open(os.path.join(OUT, 'Taoglas_GVLB208.A.kicad_mod'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(dumps(items) + '\n')
 
 
 def tsnp6():
@@ -105,7 +124,7 @@ def ge0805():
 
 
 if __name__ == '__main__':
-    sr4g053()
+    gvlb208()
     tsnp6()
     ge0805()
     print('footprints written to', OUT)

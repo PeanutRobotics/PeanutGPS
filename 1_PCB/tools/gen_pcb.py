@@ -7,14 +7,18 @@ rotation), so they mate the controller's top connectors J2/J3 exactly as a secon
 main() checks this pad by pad against the controller board.
 
 Floor plan (top view, Y grows toward the bottom edge / controller J3 side):
-  Y 50.0 - 69.5   no copper on any layer except J1's pads: antenna clearance. J1 is mechanical only.
-                  AE1 (SR4G053, 16 x 8 mm) centred at Y 64.0, feed pad 3 on the ground side.
-  Y 69.5 - 75.6   RF strip: pi match, FL1 low pass, LNA, 0R path select, U.FL, ESD.
+  Y 50.0 - 70.0   AE1 Taoglas GVLB208.A patch (20 x 20 mm, the full board width) centred at (100, 60).
+                  Ground on every layer under it; feed pin at (100, 61.2) with dia 3.0 (F.Cu, inner) /
+                  3.5 (B.Cu) copper clearance. The feed runs on B.Cu (grounded coplanar over In2) to a
+                  via at the patch edge, then on F.Cu into the pi match. J1 (GND only) is under it.
+  Y 70.0 - 75.6   RF strip: pi match, FL1 low pass, LNA, 0R path select, U.FL, ESD.
   Y 76.6 - 88.8   U1 NEO-F9P (rotated so RF_IN faces the RF strip). LEDs in the 1.2 mm side strips.
-Stack-up: 4 layers, 0.8 mm (JLC04081H-3313 class: F.Cu-In1 prepreg 0.1 mm, er 4.1).
+Stack-up: 4 layers, 0.8 mm (JLC04081H-3313 class: F.Cu-In1 and In2-B.Cu prepreg 0.1 mm, er 4.1).
   F.Cu  parts, RF (grounded coplanar, 0.16 mm / 0.25 mm gap), 3V3 trace    In1  GND
-  In2   GND + signal runs under the module                                 B.Cu B2B connectors, GND, test pads
+  In2   GND + signal runs under the module                                 B.Cu B2B connectors, GND, test pads,
+                                                                                antenna feed line
 """
+import math
 import os
 import sys
 
@@ -32,8 +36,9 @@ CTRL_PCB = os.path.normpath(os.path.join(PROJ, '..', '..', 'PeanutController', '
 MM = pcbnew.FromMM
 
 X0, Y0, X1, Y1 = 90.0, 50.0, 110.0, 90.0
-Y_GND = 69.5            # ground (all layers) starts here; above it only J1 pads and the feed line
 THICKNESS = 0.8
+AE_PIN = (100.0, 61.2)            # GVLB208.A feed pin (body centre (100, 60) + 1.2 mm)
+AE_CLR_TOP, AE_CLR_BOT = 1.5, 1.75  # copper clearance radius: F.Cu/In1/In2, B.Cu (datasheet 4.3)
 
 W_SIG, W_PWR, W_RF = 0.15, 0.4, 0.16
 RF_GAP = 0.25
@@ -43,14 +48,14 @@ POWER_NETS = ['GND', '3V3_AUX_OUT']
 
 # ref -> (x, y, rot, side)
 PLACE = {
-    'J1': (100.0, 53.5, 180, 'B'),    # = controller J1 (55650-0488 plug, B.Cu), mechanical only
+    'J1': (100.0, 53.5, 180, 'B'),    # = controller J1 (55650-0488 plug, B.Cu), GND only
     'J2': (100.0, 86.5, 180, 'B'),    # = controller J4 (54363-0489 receptacle, B.Cu)
     'U1': (100.0, 82.7, 270, 'F'),    # NEO-F9P: pins 1-12 along Y 76.7 (RF_IN at X 94.1), 13-24 along Y 88.7
-    'AE1': (100.0, 64.0, 0, 'F'),     # feed pad 3 at (106.7, 67.2)
-    # pi match at the feed
-    'L1': (107.18, 70.3, 0, 'F'),
-    'C1': (106.7, 71.75, 270, 'F'),
-    'L2': (107.18, 73.15, 0, 'F'),
+    'AE1': (100.0, 60.0, 0, 'F'),     # patch body Y 50-70, feed pin at AE_PIN
+    # pi match where the feed comes up (V_FEED)
+    'L1': (107.18, 70.5, 0, 'F'),
+    'R8': (106.7, 71.92, 270, 'F'),
+    'L2': (107.18, 73.35, 0, 'F'),
     # filter + LNA along Y 72.23, flowing west
     'FL1': (104.8, 72.23, 180, 'F'),
     'C2': (102.47, 72.23, 180, 'F'),
@@ -78,8 +83,8 @@ PLACE = {
     'TP2': (107.0, 80.2, 0, 'B'),
 }
 
-REF_AT = {'U1': (100.0, 82.7, 0), 'AE1': (100.0, 64.0, 0), 'J3': (93.0, 69.95, 0)}
-HIDE_REF = {'U2', 'FL1'}
+REF_AT = {'U1': (100.0, 82.7, 0), 'J3': (93.0, 70.45, 0)}
+HIDE_REF = {'U2', 'FL1', 'AE1'}       # AE1: the patch covers its own silkscreen
 
 F, I2, B = 'F.Cu', 'In2.Cu', 'B.Cu'
 V9, V8, V7, V3, V1 = (96.3, 78.05), (97.4, 78.05), (100.4, 78.05), (104.8, 78.05), (107.0, 78.05)
@@ -89,13 +94,16 @@ V_PPS_E = (109.2, 77.65)
 V_EN = (99.85, 73.05)
 V_RF = (95.75, 71.15)
 V33A, V33B = (95.75, 87.25), (96.85, 87.25)
+FEED_BEND = (100.0, 62.9)
+V_FEED = (106.7, 69.6)               # feed line B.Cu -> F.Cu, at the patch edge (tented)
 
 # Tracks: (net, layer, width, [points]); a point is (x, y) or 'REF.PAD' (pad centre)
 TRACKS = [
     # ---- RF chain ----
-    ('ANT_FEED', F, W_RF, ['AE1.3', 'L1.1', 'C1.1']),
-    ('ANT_MATCH', F, W_RF, ['C1.2', 'FL1.8']),
-    ('ANT_MATCH', F, W_RF, ['C1.2', 'L2.1']),
+    ('ANT_FEED', B, W_RF, [AE_PIN, FEED_BEND, V_FEED]),
+    ('ANT_FEED', F, W_RF, [V_FEED, 'L1.1', 'R8.1']),
+    ('ANT_MATCH', F, W_RF, ['R8.2', 'FL1.8']),
+    ('ANT_MATCH', F, W_RF, ['R8.2', 'L2.1']),
     ('FLT_OUT', F, W_RF, ['FL1.4', 'C2.1']),
     ('LNA_IN', F, W_RF, ['C2.2', 'L3.1']),
     ('LNA_IN', F, W_RF, [(101.54, 72.23), (101.54, 73.9), 'R3.1']),
@@ -168,9 +176,10 @@ VIAS = [
     ('DSHOT8UART6_RX', *V20), ('DSHOT8UART6_RX', *V_TXD), ('DSHOT7UART6_TX', *V_RXD),
     ('I2C1_SDA', *V18), ('I2C1_SDA', *V_SDA_J), ('I2C1_SCL', *V19),
     ('3V3_AUX_OUT', *V33A), ('3V3_AUX_OUT', *V33B),
+    ('ANT_FEED', *V_FEED),
     # GND: part returns
     ('GND', 98.85, 71.25),                     # U2 GND / CTRL1
-    ('GND', 108.4, 70.3), ('GND', 108.4, 73.15),   # L1, L2 returns
+    ('GND', 108.4, 70.5), ('GND', 108.4, 73.35),   # L1, L2 returns
     ('GND', 100.6, 70.5),                      # C3
     ('GND', 97.65, 74.6),                      # D3
     ('GND', 90.8, 79.35),                      # D1
@@ -274,14 +283,18 @@ def zone(board, keep, net, layer, pts, priority=0, name=None, clearance=0.2):
     return z
 
 
-def keepout(board, keep, pts, name):
+def keepout(board, keep, pts, name, layers):
+    """No zone fill and no vias inside pts on the given copper layers (tracks and pads allowed)."""
     z = pcbnew.ZONE(board)
     z.SetIsRuleArea(True)
-    z.SetLayerSet(pcbnew.LSET.AllCuMask())
+    ls = pcbnew.LSET()
+    for lid in layers:
+        ls.AddLayer(lid)
+    z.SetLayerSet(ls)
     z.SetDoNotAllowZoneFills(True)
     z.SetDoNotAllowVias(True)
-    z.SetDoNotAllowTracks(False)          # the feed line crosses into the antenna pad
-    z.SetDoNotAllowPads(False)            # J1 pads
+    z.SetDoNotAllowTracks(False)          # the feed line leaves the pin on B.Cu
+    z.SetDoNotAllowPads(False)
     z.SetDoNotAllowFootprints(False)
     z.SetZoneName(name)
     ol = z.Outline()
@@ -294,6 +307,63 @@ def keepout(board, keep, pts, name):
 
 def rect(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def circle(cx, cy, r, n=48):
+    # polygon circumscribing the circle so the clearance is at least r everywhere
+    rr = r / math.cos(math.pi / n)
+    return [(cx + rr * math.cos(2 * math.pi * i / n), cy + rr * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
+def _seg_dist(px, py, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    L2 = dx * dx + dy * dy
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / L2))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def auto_gnd_vias(fps, tracks, fixed, candidates):
+    """Keep the GND via candidates that clear every pad, non-GND track, fixed via, the antenna
+    pin clearance and the board edge."""
+    r = VIA[0] / 2
+    pads = []
+    for fp in fps.values():
+        for pd in fp.Pads():
+            bb = pd.GetBoundingBox()
+            pads.append((pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetTop()),
+                         pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom())))
+    segs = [(w, a, b) for net, _l, w, pts in tracks if net != 'GND' for a, b in zip(pts, pts[1:])]
+    out = []
+    for x, y in candidates:
+        if not (X0 + 0.5 <= x <= X1 - 0.5 and Y0 + 0.5 <= y <= Y1 - 0.5):
+            continue
+        if math.hypot(x - AE_PIN[0], y - AE_PIN[1]) < AE_CLR_BOT + r + 0.05:
+            continue
+        m = r + 0.2
+        if any(x0 - m < x < x1 + m and y0 - m < y < y1 + m for x0, y0, x1, y1 in pads):
+            continue
+        if any(_seg_dist(x, y, *a, *b) < w / 2 + RF_GAP + r for w, a, b in segs):
+            continue
+        if any(math.hypot(x - fx, y - fy) < VIA[0] + 0.25 for _n, fx, fy in fixed + [('', *p) for p in out]):
+            continue
+        out.append((x, y))
+    return out
+
+
+def feed_fence():
+    """GND vias 0.7 mm either side of the B.Cu feed line (FEED_BEND -> V_FEED), every 1.3 mm."""
+    (ax, ay), (bx, by) = FEED_BEND, V_FEED
+    L = math.hypot(bx - ax, by - ay)
+    ux, uy = (bx - ax) / L, (by - ay) / L
+    pts = []
+    t = 0.0
+    while t < L - 1.2:
+        for s in (1, -1):
+            pts.append((round(ax + ux * t - s * uy * 0.7, 3), round(ay + uy * t + s * ux * 0.7, 3)))
+        t += 1.3
+    for y in (61.9, 63.2):            # along the short vertical run from the pin
+        pts += [(100.7, y), (99.3, y)]
+    return pts
 
 
 def draw_controller(board, keep):
@@ -452,9 +522,14 @@ def main():
         return
     seg(board, keep, pcbnew.Edge_Cuts, [(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1), (X0, Y0)], 0.1)
     # copper
-    for net, layer, w, pts in TRACKS:
+    rtracks = [(net, layer, w, [resolve(p, fps) for p in pts]) for net, layer, w, pts in TRACKS]
+    # GND: fence along the B.Cu feed line, then a 2 mm stitching grid (mostly under the patch)
+    grid = [(x + 0.0, y + 0.0) for y in range(51, 70, 2) for x in range(91, 110, 2)]
+    grid += [(91.0, 75.0), (109.0, 76.3)]
+    auto = auto_gnd_vias(fps, rtracks, VIAS, feed_fence() + grid)
+    vias = VIAS + [('GND', x, y) for x, y in auto]
+    for net, layer, w, pts in rtracks:
         lid = board.GetLayerID(layer)
-        pts = [resolve(p, fps) for p in pts]
         for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
             t = pcbnew.PCB_TRACK(board)
             t.SetStart(pcbnew.VECTOR2I(MM(x1), MM(y1)))
@@ -464,7 +539,7 @@ def main():
             t.SetNet(nets[net])
             board.Add(t)
             keep.append(t)
-    for net, x, y in VIAS:
+    for net, x, y in vias:
         v = pcbnew.PCB_VIA(board)
         v.SetPosition(pcbnew.VECTOR2I(MM(x), MM(y)))
         v.SetWidth(MM(VIA[0]))
@@ -472,19 +547,21 @@ def main():
         v.SetNet(nets[net])
         board.Add(v)
         keep.append(v)
-    # ground on every layer below the antenna clearance, 3V3 pad zone on J2 pins 15-20
-    gnd = rect(X0, Y_GND, X1, Y1)
+    # ground on every layer over the whole board (patch ground plane), 3V3 pad zone on J2 pins 15-20
+    gnd = rect(X0, Y0, X1, Y1)
     for lid, nm in ((pcbnew.F_Cu, 'GND_top'), (pcbnew.In1_Cu, 'GND_In1'), (pcbnew.In2_Cu, 'GND_In2'),
                     (pcbnew.B_Cu, 'GND_bottom')):
         zone(board, keep, nets['GND'], lid, gnd, 0, nm)
     zone(board, keep, nets['3V3_AUX_OUT'], pcbnew.B_Cu, rect(94.95, 86.75, 98.05, 89.95), 2, '3V3_J2')
-    keepout(board, keep, rect(X0, Y0, X1, Y_GND), 'antenna_clearance')
-    # silkscreen
-    text(board, keep, 'PeanutGPS RTK v0.1', 100.0, 58.0, pcbnew.F_SilkS, 0.8)
-    text(board, keep, 'NEO-F9P-15B L1/L5', 100.0, 59.4, pcbnew.F_SilkS, 0.8)
+    keepout(board, keep, circle(*AE_PIN, AE_CLR_TOP), 'patch_feed_top',
+            (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu))
+    keepout(board, keep, circle(*AE_PIN, AE_CLR_BOT), 'patch_feed_bottom', (pcbnew.B_Cu,))
+    # silkscreen (the top of Y 50-70 is under the patch)
     text(board, keep, 'PWR', 90.8, 77.6, pcbnew.F_SilkS, 0.8, rot=90)
     text(board, keep, 'PPS', 109.2, 76.3, pcbnew.F_SilkS, 0.8, rot=90)
-    text(board, keep, 'J1: ctrl J2 (mech.)', 100.0, 58.6, pcbnew.B_SilkS, 0.8, mirror=True)
+    text(board, keep, 'PeanutGPS RTK v0.1P', 100.0, 72.4, pcbnew.B_SilkS, 0.8, mirror=True)
+    text(board, keep, 'NEO-F9P + GVLB208.A', 100.0, 73.8, pcbnew.B_SilkS, 0.8, mirror=True)
+    text(board, keep, 'J1: ctrl J2 (GND)', 100.0, 58.0, pcbnew.B_SilkS, 0.8, mirror=True)
     text(board, keep, 'J2: ctrl J3', 100.0, 82.0, pcbnew.B_SilkS, 0.8, mirror=True)
     text(board, keep, 'RST', 97.4, 78.6, pcbnew.B_SilkS, 0.8, mirror=True)
     text(board, keep, 'SAFEBOOT', 103.3, 80.2, pcbnew.B_SilkS, 0.8, mirror=True)
@@ -496,13 +573,14 @@ def main():
     # KiCad re-nets a via that lands on a track of another net instead of flagging it: compare.
     b2 = pcbnew.LoadBoard(PCB)
     b2.BuildConnectivity()
-    want = {(round(x, 3), round(y, 3)): n for n, x, y in VIAS}
+    want = {(round(x, 3), round(y, 3)): n for n, x, y in vias}
     for t in b2.GetTracks():
         if t.GetClass() == 'PCB_VIA':
             k = (round(pcbnew.ToMM(t.GetPosition().x), 3), round(pcbnew.ToMM(t.GetPosition().y), 3))
             if k in want and t.GetNetname().split('/')[-1] != want[k]:
                 problems.append('via at %s is %s, wanted %s' % (k, t.GetNetname(), want[k]))
-    print('footprints', len(fps), 'nets', len(nets), 'tracks', len(TRACKS), 'vias', len(VIAS))
+    print('footprints', len(fps), 'nets', len(nets), 'tracks', len(TRACKS), 'vias', len(vias),
+          '(%d auto GND)' % len(auto))
     print('\n'.join(msgs))
     print('\n'.join(problems) or 'no problems')
 

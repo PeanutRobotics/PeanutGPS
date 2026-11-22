@@ -1,0 +1,12 @@
+#VRML V2.0 utf8
+# Taoglas GVLB208.A simplified body (datasheet SPE-25-8-318-B section 3), units 0.1 inch.
+# Lower ceramic 20 x 20 x 6 mm, upper ceramic 18 x 18 x 2 mm, top silver element 12 x 12 mm.
+Transform { translation 0 0 1.1811 children [ Shape {
+  appearance Appearance { material Material { diffuseColor 0.93 0.91 0.86 } }
+  geometry Box { size 7.874 7.874 2.3622 } } ] }
+Transform { translation 0 0 2.7559 children [ Shape {
+  appearance Appearance { material Material { diffuseColor 0.90 0.88 0.82 } }
+  geometry Box { size 7.0866 7.0866 0.7874 } } ] }
+Transform { translation 0 0 3.1594 children [ Shape {
+  appearance Appearance { material Material { diffuseColor 0.78 0.78 0.80 specularColor 0.6 0.6 0.6 shininess 0.4 } }
+  geometry Box { size 4.7244 4.7244 0.0197 } } ] }
