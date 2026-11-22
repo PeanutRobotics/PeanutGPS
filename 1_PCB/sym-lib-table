@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "PeanutGPS_RTK")(type "KiCad")(uri "${KIPRJMOD}/PeanutGPS_RTK.kicad_sym")(options "")(descr "PeanutGPS RTK project symbols"))
+)
