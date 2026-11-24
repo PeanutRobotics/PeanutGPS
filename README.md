@@ -80,6 +80,8 @@ VCC_RF ─ R5 10Ω (NF) ─ L4 47nH (NF) ─ J3   (bias for an active antenna)
 - Coupling from the controller's Wi-Fi into the LNA (LFCG-1700+ gives ≥ 20 dB at 2.4 GHz, ≥ 35 dB at 5 GHz by spec).
 - Infineon ESD0P2RF-02LS part number for D3 (0201 footprint) — check availability before ordering.
 - The board is a plain 20 × 40 mm rectangle (template outline): it covers the controller's J5 CSI connector.
+- The NEO-F9P 3D model is a simplified box for the 3D view only (`PeanutGPS_RTK.3dshapes/NEO-F9P.wrl`),
+  not a vendor model; the SR4G053 has no 3D model.
 
 ## Design files
 `1_PCB/tools` generates everything from `design.py` (same flow as PeanutShell_USBC):
