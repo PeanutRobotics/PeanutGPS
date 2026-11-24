@@ -97,7 +97,8 @@ VCC_RF ─ R5 10Ω (NF) ─ L4 47nH (NF) ─ J3   (bias for an active antenna)
 - Infineon ESD0P2RF-02LS part number for D3 (0201 footprint) — check availability before ordering.
 - Top pad annular ring is 0.1 mm (Taoglas footprint); confirm the fab accepts it.
 - The board is a plain 20 × 40 mm rectangle (template outline): it covers the controller's J5 CSI connector.
-- The patch 3D model is a simplified box (`PeanutGPS_RTK.3dshapes/GVLB208.A.wrl`).
+- The patch and NEO-F9P 3D models are simplified boxes for the 3D view only
+  (`PeanutGPS_RTK.3dshapes/GVLB208.A.wrl`, `NEO-F9P.wrl`), not vendor models.
 
 ## Design files
 `1_PCB/tools` generates everything from `design.py` (same flow as PeanutShell_USBC):

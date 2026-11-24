@@ -45,6 +45,7 @@ def project_file(d):
 def main():
     symgen.write(symgen.build())
     fpgen.gvlb208()
+    fpgen.neo_model()
     fpgen.tsnp6()
     fpgen.ge0805()
     kicadlib._libs.clear()

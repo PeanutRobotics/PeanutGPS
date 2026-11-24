@@ -85,6 +85,8 @@ PLACE = {
 
 REF_AT = {'U1': (100.0, 82.7, 0), 'J3': (93.0, 70.45, 0)}
 HIDE_REF = {'U2', 'FL1', 'AE1'}       # AE1: the patch covers its own silkscreen
+# 3D models that replace the library footprint's own (KiCad ships no ublox_NEO.step)
+MODELS = {'U1': '${KIPRJMOD}/PeanutGPS_RTK.3dshapes/NEO-F9P.wrl'}
 
 F, I2, B = 'F.Cu', 'In2.Cu', 'B.Cu'
 V9, V8, V7, V3, V1 = (96.3, 78.05), (97.4, 78.05), (100.4, 78.05), (104.8, 78.05), (107.0, 78.05)
@@ -469,6 +471,11 @@ def main():
             fld = fp.GetField(k)
             if fld:
                 fld.SetVisible(False)
+        if p.ref in MODELS:
+            m = pcbnew.FP_3DMODEL()
+            m.m_Filename = MODELS[p.ref]
+            fp.Models().clear()
+            fp.Models().push_back(m)
         fp.SetDNP(bool(p.dnp))
         fp.SetExcludedFromBOM(not p.in_bom)
         fp.Value().SetVisible(False)
