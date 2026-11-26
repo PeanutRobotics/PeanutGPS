@@ -5,7 +5,7 @@
 
 **Compact L1/L5 RTK GNSS add-on for Peanut Controller, 20 × 20 mm ceramic patch variant**
 
-<img src="1_PCB/docs/render/3d_iso.png" alt="PeanutGPS RTK patch variant" width="360"/>
+<img src=".img/peanutgps_rtk_patch.png" alt="PeanutGPS RTK patch variant" width="360"/>
 
 ## Overview
 PeanutGPS is a small GPS breakout board compatible with Peanut Controller, and it supports RTK GPS!
@@ -29,7 +29,7 @@ PeanutGPS is a small GPS breakout board compatible with Peanut Controller, and i
 
 ## Connectivity
 ### J1
-It is for mechanical supoort & GND pins
+It is for mechanical support & GND pins
 ### J2 pin map
 | Pin | Controller net | GNSS side |
 |-----|----------------|-----------|
