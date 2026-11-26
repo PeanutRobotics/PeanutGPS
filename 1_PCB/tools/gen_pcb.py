@@ -179,6 +179,8 @@ VIAS = [
     ('I2C1_SDA', *V18), ('I2C1_SDA', *V_SDA_J), ('I2C1_SCL', *V19),
     ('3V3_AUX_OUT', *V33A), ('3V3_AUX_OUT', *V33B),
     ('ANT_FEED', *V_FEED),
+    # GND: return path for the feed layer change (In2 ref under B.Cu -> In1 ref under F.Cu)
+    ('GND', 107.45, 69.6), ('GND', 105.95, 69.95),
     # GND: part returns
     ('GND', 98.85, 71.25),                     # U2 GND / CTRL1
     ('GND', 108.4, 70.5), ('GND', 108.4, 73.35),   # L1, L2 returns
